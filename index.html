@@ -1,0 +1,2697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Funaab Social - Find Your Match on Campus</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --funaab-green: #1B5E20;
+            --funaab-light-green: #2E7D32;
+            --funaab-gold: #FFD700;
+            --funaab-dark: #0D3312;
+            --bg-light: #F0F4F0;
+            --white: #FFFFFF;
+            --gray: #666;
+            --red: #FF4444;
+            --shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-light);
+            overflow-x: hidden;
+        }
+
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--funaab-green), var(--funaab-dark));
+            padding: 20px;
+        }
+
+        .auth-box {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .auth-logo i {
+            font-size: 4rem;
+            color: var(--funaab-gold);
+            margin-bottom: 10px;
+        }
+
+        .auth-logo h1 {
+            color: var(--funaab-green);
+            font-size: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--funaab-green);
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--funaab-green);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--funaab-green);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--funaab-light-green);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: var(--funaab-green);
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-google {
+            background: white;
+            color: #333;
+            border: 2px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 20px;
+            color: var(--gray);
+        }
+
+        .auth-switch a {
+            color: var(--funaab-green);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .error-msg {
+            color: var(--red);
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        #mainApp { display: none; }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: var(--white);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            border-bottom: 3px solid var(--funaab-green);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            white-space: nowrap;
+            gap: 15px;
+        }
+
+        .navbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: var(--funaab-green);
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+
+        .logo i { color: var(--funaab-gold); font-size: 1.8rem; }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        .nav-links a {
+            color: var(--gray);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--funaab-green);
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-shrink: 0;
+        }
+
+        .profile-thumb {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--funaab-gold);
+            cursor: pointer;
+        }
+
+        .main-container {
+            margin-top: 80px;
+            padding: 20px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            min-height: calc(100vh - 80px);
+        }
+
+        .view-section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .view-section.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-container {
+            position: relative;
+            height: 550px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            cursor: grab;
+            transition: transform 0.3s ease;
+            user-select: none;
+        }
+
+        .card.dragging {
+            cursor: grabbing;
+            transition: none;
+        }
+
+        .card-image {
+            width: 100%;
+            height: 65%;
+            object-fit: cover;
+            position: relative;
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 50%;
+            background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+        }
+
+        .verification-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--funaab-green);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .card-info {
+            padding: 20px;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            color: white;
+            background: linear-gradient(to top, rgba(27,94,32,0.95), rgba(27,94,32,0.8));
+        }
+
+        .card-name {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .card-details {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 0.95rem;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .detail-item i {
+            width: 20px;
+            color: var(--funaab-gold);
+        }
+
+        .interests {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .interest-tag {
+            background: rgba(255,215,0,0.2);
+            border: 1px solid var(--funaab-gold);
+            color: var(--funaab-gold);
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .interest-tag.clickable {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .interest-tag.clickable:hover {
+            background: var(--funaab-gold);
+            color: var(--funaab-dark);
+        }
+
+        .interest-tag.selected {
+            background: var(--funaab-gold);
+            color: var(--funaab-dark);
+        }
+
+        .swipe-indicator {
+            position: absolute;
+            top: 40px;
+            padding: 10px 20px;
+            border: 4px solid;
+            border-radius: 10px;
+            font-size: 2rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            opacity: 0;
+            z-index: 10;
+        }
+
+        .swipe-like {
+            left: 20px;
+            color: #4CAF50;
+            border-color: #4CAF50;
+            transform: rotate(-15deg);
+        }
+
+        .swipe-nope {
+            right: 20px;
+            color: var(--red);
+            border-color: var(--red);
+            transform: rotate(15deg);
+        }
+
+        .card.like .swipe-like { opacity: 1; }
+        .card.nope .swipe-nope { opacity: 1; }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .action-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow);
+        }
+
+        .action-btn:hover { transform: scale(1.1); }
+
+        .btn-undo { background: #f0f0f0; color: var(--funaab-green); }
+        .btn-nope { background: white; color: var(--red); border: 2px solid var(--red); }
+        .btn-like { background: white; color: #4CAF50; border: 2px solid #4CAF50; }
+        .btn-superlike { background: white; color: #2196F3; border: 2px solid #2196F3; }
+
+        .matches-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .match-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: transform 0.3s;
+            position: relative;
+        }
+
+        .match-card:hover { transform: translateY(-5px); }
+
+        .match-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+
+        .match-info { padding: 12px; }
+        .match-name { font-weight: 700; color: var(--funaab-green); }
+
+        .chat-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--funaab-gold);
+            color: var(--funaab-dark);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .chat-list {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .chat-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+        }
+
+        .chat-avatar {
+            position: relative;
+            margin-right: 15px;
+        }
+
+        .chat-avatar img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--funaab-green);
+        }
+
+        .online-status {
+            position: absolute;
+            bottom: 3px;
+            right: 3px;
+            width: 14px;
+            height: 14px;
+            background: #4CAF50;
+            border: 3px solid white;
+            border-radius: 50%;
+        }
+
+        .chat-details { flex: 1; }
+        .chat-name {
+            font-weight: 700;
+            color: var(--funaab-green);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .chat-time { font-size: 0.8rem; color: var(--gray); font-weight: 400; }
+        .chat-preview {
+            color: var(--gray);
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-interface {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            height: calc(100vh - 100px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .chat-header img {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .chat-header-info h3 {
+            color: var(--funaab-green);
+            margin: 0;
+        }
+
+        .chat-header-info p {
+            color: var(--gray);
+            font-size: 0.85rem;
+            margin: 0;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--funaab-green);
+            cursor: pointer;
+        }
+
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: var(--bg-light);
+        }
+
+        .message {
+            max-width: 70%;
+            margin-bottom: 15px;
+            padding: 12px 15px;
+            border-radius: 15px;
+            word-wrap: break-word;
+        }
+
+        .message.sent {
+            background: var(--funaab-green);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message.received {
+            background: white;
+            color: #333;
+            margin-right: auto;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+
+        .chat-input-area {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .chat-input:focus {
+            border-color: var(--funaab-green);
+        }
+
+        .send-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--funaab-green);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .profile-container {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .profile-cover {
+            height: 200px;
+            background: linear-gradient(135deg, var(--funaab-green), var(--funaab-light-green));
+            position: relative;
+        }
+
+        .profile-avatar-container {
+            position: absolute;
+            bottom: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 5px solid white;
+            object-fit: cover;
+        }
+
+        .edit-avatar-btn {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            background: var(--funaab-gold);
+            color: var(--funaab-dark);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 3px solid white;
+            font-size: 1.2rem;
+        }
+
+        .profile-body {
+            padding: 80px 30px 30px;
+            text-align: center;
+        }
+
+        .profile-name { font-size: 1.8rem; color: var(--funaab-green); font-weight: 800; }
+        
+        .profile-bio {
+            color: var(--gray);
+            margin: 15px 0;
+            line-height: 1.6;
+            font-style: italic;
+        }
+
+        .profile-section {
+            text-align: left;
+            margin: 20px 0;
+            padding: 15px;
+            background: var(--bg-light);
+            border-radius: 10px;
+        }
+
+        .profile-section h3 {
+            color: var(--funaab-green);
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .logout-btn {
+            margin-top: 20px;
+            background: var(--red);
+            color: white;
+        }
+
+        .edit-profile-btn {
+            background: var(--funaab-green);
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .edit-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            padding: 20px;
+        }
+
+        .edit-modal.show { display: flex; }
+
+        .edit-modal-content {
+            background: white;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 30px;
+        }
+
+        .edit-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .edit-modal-header h2 {
+            color: var(--funaab-green);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        .photo-upload-area {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 3px dashed var(--funaab-green);
+            margin: 0 auto 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            background: var(--bg-light);
+        }
+
+        .photo-upload-area img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .photo-upload-area i {
+            font-size: 2rem;
+            color: var(--funaab-green);
+            margin-bottom: 10px;
+            z-index: 1;
+        }
+
+        .photo-upload-area span {
+            font-size: 0.8rem;
+            color: var(--gray);
+            text-align: center;
+            z-index: 1;
+            padding: 0 10px;
+        }
+
+        .photo-upload-area input[type="file"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .upload-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(27,94,32,0.9);
+            color: white;
+            padding: 5px;
+            font-size: 0.75rem;
+            text-align: center;
+            transform: translateY(100%);
+            transition: transform 0.3s;
+        }
+
+        .photo-upload-area:hover .upload-overlay {
+            transform: translateY(0);
+        }
+
+        .interests-selection {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .match-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .match-popup.show { display: flex; }
+
+        .match-content {
+            text-align: center;
+            color: white;
+            padding: 40px;
+        }
+
+        .match-content h2 {
+            font-size: 3rem;
+            color: var(--funaab-gold);
+            margin-bottom: 20px;
+        }
+
+        .match-avatars {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .match-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid var(--funaab-gold);
+            object-fit: cover;
+        }
+
+        .match-heart {
+            font-size: 3rem;
+            color: var(--red);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray);
+        }
+
+        .hidden { display: none !important; }
+
+        .success-msg {
+            background: #4CAF50;
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .error-toast {
+            background: var(--red);
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .btn-gold {
+            background: var(--funaab-gold);
+            color: var(--funaab-dark);
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px;
+        }
+        .btn-gold:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.4);
+        }
+        
+        /* Founder's Wall Styles */
+        .founder-badge {
+            background: linear-gradient(135deg, var(--funaab-gold), #FFA000);
+            color: var(--funaab-dark);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            margin-left: 8px;
+            text-transform: uppercase;
+        }
+        
+        .message.founder-message {
+            background: linear-gradient(135deg, #FFF8E1, #FFECB3);
+            color: var(--funaab-dark);
+            border: 2px solid var(--funaab-gold);
+            margin-right: auto;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .message.founder-message .message-time {
+            color: var(--funaab-dark);
+            opacity: 0.6;
+        }
+        
+        .message.founder-message::before {
+            content: '\\f521';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            margin-right: 5px;
+            color: var(--funaab-gold);
+        }
+        
+        .founder-announcement {
+            background: linear-gradient(135deg, var(--funaab-gold), #FFA000);
+            color: var(--funaab-dark);
+            padding: 15px 20px;
+            border-radius: 15px;
+            margin: 10px 20px;
+            font-weight: 600;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+        }
+        
+        .founder-announcement i {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- CRITICAL: Navigation functions must load BEFORE auth HTML -->
+    <script>
+        function showSignup() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('signupForm').classList.remove('hidden');
+            var errorEl = document.getElementById('signupError');
+            if (errorEl) errorEl.style.display = 'none';
+        }
+        
+        function showLogin() {
+            document.getElementById('signupForm').classList.add('hidden');
+            document.getElementById('loginForm').classList.remove('hidden');
+            var errorEl = document.getElementById('loginError');
+            if (errorEl) errorEl.style.display = 'none';
+        }
+    </script>
+    
+    <!-- AUTHENTICATION SCREENS -->
+    <div id="authScreen" class="auth-container">
+        <div id="loginForm" class="auth-box">
+            <div class="auth-logo">
+                <i class="fas fa-graduation-cap"></i>
+                <h1>Funaab Social</h1>
+                <p style="color: var(--gray); margin-top: 10px;">Find your campus connection</p>
+            </div>
+            
+            <form id="loginFormElement" onsubmit="return false;">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="loginEmail" placeholder="student@funaab.edu.ng" required>
+                    <span class="error-msg" id="loginError"></span>
+                </div>
+                
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter password" required>
+                </div>
+                
+                <button type="button" class="btn btn-primary" id="loginBtn" onclick="handleLoginClick()">
+                    <span>Log In</span>
+                </button>
+            </form>
+            
+            <button class="btn btn-google" onclick="signInWithGoogle()">
+                <i class="fab fa-google"></i>
+                Continue with Google
+            </button>
+            
+            <div class="auth-switch">
+                Don't have an account? <a onclick="showSignup()">Sign up</a>
+            </div>
+        </div>
+
+        <div id="signupForm" class="auth-box hidden">
+            <div class="auth-logo">
+                <i class="fas fa-graduation-cap"></i>
+                <h1>Join Funaab Social</h1>
+            </div>
+            
+            <form id="signupFormElement" onsubmit="return false;">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="signupName" placeholder="John Doe" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Email (FUNAAB student email preferred)</label>
+                    <input type="email" id="signupEmail" placeholder="student@funaab.edu.ng" required>
+                    <span class="error-msg" id="signupError"></span>
+                </div>
+                
+                <div class="form-group">
+                    <label>Course/Department</label>
+                    <input type="text" id="signupCourse" placeholder="Computer Science" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Level</label>
+                    <select id="signupLevel" required>
+                        <option value="">Select Level</option>
+                        <option value="100">100 Level</option>
+                        <option value="200">200 Level</option>
+                        <option value="300">300 Level</option>
+                        <option value="400">400 Level</option>
+                        <option value="500">500 Level</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="signupPassword" placeholder="Min 6 characters" minlength="6" required>
+                </div>
+                
+                <button type="button" class="btn btn-primary" id="signupBtn" onclick="handleSignupClick()">
+                    <span>Create Account</span>
+                </button>
+            </form>
+            
+            <div class="auth-switch">
+                Already have an account? <a onclick="showLogin()">Log in</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="mainApp">
+        <nav class="navbar">
+            <a href="#" class="logo" onclick="showView('discover')">
+                <i class="fas fa-graduation-cap"></i>
+                <span>Funaab Social</span>
+            </a>
+            
+            <div class="nav-links">
+                <a href="#" class="active" onclick="showView('discover')">
+                    <i class="fas fa-compass"></i> Discover
+                </a>
+                <a href="#" onclick="showView('matches')">
+                    <i class="fas fa-heart"></i> Matches
+                </a>
+                <a href="#" onclick="showView('messages')">
+                    <i class="fas fa-comment"></i> Messages
+                </a>
+                <a href="#" id="founderWallNav" onclick="showView('founderWall')">
+                    <i class="fas fa-bullhorn"></i> Founder's Wall
+                </a>
+            </div>
+
+            <div class="user-menu">
+                <img src="" alt="Profile" class="profile-thumb" id="navProfilePic" onclick="showView('profile')">
+            </div>
+        </nav>
+
+        <div class="main-container">
+            <!-- DISCOVER -->
+            <div id="discover" class="view-section active">
+                <div class="card-container" id="cardContainer">
+                    <div class="empty-state">
+                        <i class="fas fa-spinner fa-spin" style="font-size: 3rem; color: var(--funaab-green);"></i>
+                        <h3>Loading students...</h3>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="action-btn btn-undo" onclick="undoSwipe()" title="Undo">
+                        <i class="fas fa-undo"></i>
+                    </button>
+                    <button class="action-btn btn-nope" onclick="swipe('left')" title="Pass">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <button class="action-btn btn-superlike" onclick="superLike()" title="Super Like">
+                        <i class="fas fa-star"></i>
+                    </button>
+                    <button class="action-btn btn-like" onclick="swipe('right')" title="Like">
+                        <i class="fas fa-heart"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- MATCHES -->
+            <div id="matches" class="view-section">
+                <h2 style="color: var(--funaab-green); margin-bottom: 20px; text-align: center;">
+                    <i class="fas fa-heart" style="color: var(--red);"></i> Your Matches
+                </h2>
+                <div class="matches-grid" id="matchesGrid">
+                    <div class="empty-state">
+                        <p>No matches yet. Start swiping!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MESSAGES -->
+            <div id="messages" class="view-section">
+                <h2 style="color: var(--funaab-green); margin-bottom: 20px;">Messages</h2>
+                <div class="chat-list" id="chatList">
+                    <div class="empty-state">
+                        <p>No messages yet</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHAT INTERFACE -->
+            <div id="chat" class="view-section">
+                <div class="chat-interface">
+                    <div class="chat-header">
+                        <button class="back-btn" onclick="backToMessages()">
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                        <img id="chatPartnerPhoto" src="" alt="">
+                        <div class="chat-header-info">
+                            <h3 id="chatPartnerName">Loading...</h3>
+                            <p id="chatPartnerStatus">Online</p>
+                        </div>
+                    </div>
+                    <div class="messages-container" id="messagesContainer">
+                    </div>
+                    <div class="chat-input-area">
+                        <input type="text" class="chat-input" id="messageInput" placeholder="Type a message..." onkeypress="handleKeyPress(event)">
+                        <button class="send-btn" onclick="sendMessage()">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FOUNDER'S WALL -->
+            <div id="founderWall" class="view-section">
+                <div class="chat-interface" style="height: calc(100vh - 100px);">
+                    <div class="chat-header" style="background: linear-gradient(135deg, var(--funaab-gold), #FFA000); color: var(--funaab-dark);">
+                        <div style="display:flex; align-items:center; gap:15px; flex:1;">
+                            <div style="position:relative;">
+                                <img src="https://ui-avatars.com/api/?name=Founder&background=FFD700&color=1B5E20&size=200" alt="Founder" style="width:45px; height:45px; border-radius:50%; object-fit:cover; border:3px solid white;">
+                                <span style="position:absolute; bottom:0; right:0; width:14px; height:14px; background:#4CAF50; border:3px solid white; border-radius:50%;"></span>
+                            </div>
+                            <div>
+                                <h3 style="margin:0; color: var(--funaab-dark);"><i class="fas fa-crown"></i> The Founder</h3>
+                                <p style="margin:0; font-size:0.85rem; color: var(--funaab-dark); opacity:0.8;">Official Announcements</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="messages-container" id="founderWallMessages" style="background: linear-gradient(180deg, #FFF8E1, var(--bg-light));">
+                        <div class="empty-state" style="padding:40px 20px;">
+                            <i class="fas fa-bullhorn" style="font-size:3rem; color: var(--funaab-gold); opacity:0.5;"></i>
+                            <h3 style="color: var(--funaab-green); margin-top:15px;">Founder's Wall</h3>
+                            <p style="color: var(--gray);">Official announcements from the founder appear here.</p>
+                        </div>
+                    </div>
+                    <div class="chat-input-area" id="founderInputArea">
+                        <input type="text" class="chat-input" id="founderMessageInput" placeholder="Broadcast a message to all users..." onkeypress="handleFounderKeyPress(event)" style="border-color: var(--funaab-gold);">
+                        <button class="send-btn" onclick="sendFounderMessage()" style="background: linear-gradient(135deg, var(--funaab-gold), #FFA000); color: var(--funaab-dark);">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    <div id="founderReadOnlyNotice" style="padding:15px; text-align:center; background:#FFF3E0; color:#E65100; font-size:0.9rem; font-weight:600; display:none;">
+                        <i class="fas fa-lock"></i> This is a broadcast channel. Only The Founder can send messages.
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROFILE -->
+            <div id="profile" class="view-section">
+                <div class="profile-container">
+                    <div class="profile-cover">
+                        <div class="profile-avatar-container">
+                            <img src="" alt="Profile" class="profile-avatar" id="profilePic">
+                            <div class="edit-avatar-btn" onclick="openEditProfile()">
+                                <i class="fas fa-camera"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-body">
+                        <h2 class="profile-name" id="profileName">Loading...</h2>
+                        <p id="profileMeta" style="color: var(--gray); margin-bottom: 10px;"></p>
+                        
+                        <div id="profileBio" class="profile-bio"></div>
+                        
+                        <div id="profileInterests" class="interests" style="justify-content: center; margin-bottom: 15px;"></div>
+                        
+                        <div style="background: rgba(27,94,32,0.1); color: var(--funaab-green); padding: 10px 20px; border-radius: 20px; display: inline-block; margin-bottom: 20px; font-weight: 600;">
+                            <i class="fas fa-check-circle"></i> <span id="verificationStatus">Student Verified</span>
+                        </div>
+
+                        <button class="btn edit-profile-btn" onclick="openEditProfile()">
+                            <i class="fas fa-edit"></i> Edit Profile
+                        </button>
+
+                        <button class="btn logout-btn" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i> Log Out
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EDIT PROFILE MODAL -->
+    <div class="edit-modal" id="editProfileModal">
+        <div class="edit-modal-content">
+            <div class="edit-modal-header">
+                <h2><i class="fas fa-user-edit"></i> Edit Profile</h2>
+                <button class="close-modal" onclick="closeEditProfile()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="success-msg" id="successMsg">
+                <i class="fas fa-check-circle"></i> Profile updated successfully!
+            </div>
+
+            <div class="error-toast" id="errorMsg">
+                <i class="fas fa-exclamation-circle"></i> <span id="errorText"></span>
+            </div>
+
+            <form onsubmit="saveProfile(event)">
+                <div class="photo-upload-area" id="photoUploadArea">
+                    <img id="previewPhoto" src="" style="display: none;">
+                    <i class="fas fa-camera" id="cameraIcon"></i>
+                    <span id="uploadText">Tap to upload photo</span>
+                    <input type="file" id="photoInput" accept="image/*" onchange="previewImage(event)">
+                    <div class="upload-overlay">Change Photo</div>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-quote-left"></i> Bio</label>
+                    <textarea id="editBio" placeholder="Tell others about yourself..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-tags"></i> Select Your Interests (tap to select)</label>
+                    <div class="interests-selection" id="interestsSelection">
+                        <span class="interest-tag clickable" onclick="toggleInterest(this)">Programming</span>
+                        <span class="interest-tag clickable" onclick="toggleInterest(this)">Music</span>
+                        <span class="interest-tag clickable" onclick="toggleInterest(this)">Sports</span>
+                        <span class="interest-tag clickable" onclick="toggleInterest(this)">Reading</span>
+                        <span class="interest-tag clickable" onclick="toggleInterest(this)">Gaming</span>
+                        <span class="interest-tag clickable" onclick="toggleInterest(this)">Cooking</span>
+                        <span class="interest-tag clickable" onclick="toggleInterest(this)">Photography</span>
+                        <span class="interest-tag clickable" onclick="toggleInterest(this)">Dancing</span>
+                        <span class="interest-tag clickable" onclick="toggleInterest(this)">Travel</span>
+                        <span class="interest-tag clickable" onclick="toggleInterest(this)">Fashion</span>
+                        <span class="interest-tag clickable" onclick="toggleInterest(this)">Art</span>
+                        <span class="interest-tag clickable" onclick="toggleInterest(this)">Fitness</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="saveProfileBtn">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="closeEditProfile()">
+                    Cancel
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MATCH POPUP -->
+    <div class="match-popup" id="matchPopup">
+        <div class="match-content">
+            <h2>It's a Match! Ã°ÂÂÂ</h2>
+            <p>You and <span id="matchName"></span> liked each other</p>
+            <div class="match-avatars">
+                <img src="" id="myMatchAvatar" class="match-avatar">
+                <i class="fas fa-heart match-heart"></i>
+                <img src="" id="theirMatchAvatar" class="match-avatar">
+            </div>
+            <button class="btn-gold" onclick="startChatFromMatch()">Send Message</button>
+            <button class="btn-gold" onclick="closeMatch()" style="background: transparent; border: 2px solid white; color: white;">Keep Swiping</button>
+        </div>
+    </div>
+
+    <!-- FIREBASE SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, getDoc, updateDoc, query, where, getDocs, addDoc, serverTimestamp, arrayUnion, onSnapshot, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBhR2bvR-amwU2LQOJEoxZGOt2ld6pHtVo",
+            authDomain: "funaab-connect-5bb69.firebaseapp.com",
+            projectId: "funaab-connect-5bb69",
+            storageBucket: "funaab-connect-5bb69.appspot.com",
+            messagingSenderId: "38078650754",
+            appId: "1:38078650754:web:8304319bf67a909f6fd79b",
+            measurementId: "G-8GLP8FX8QQ"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+
+        // CRITICAL FIX: Define all auth functions in module scope and attach to window
+        // This ensures they have access to the initialized Firebase instances
+        
+        window.handleSignupClick = async function() {
+            console.log("Signup clicked - starting process");
+            
+            // Validate form first
+            const name = document.getElementById('signupName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const course = document.getElementById('signupCourse').value.trim();
+            const level = document.getElementById('signupLevel').value;
+            const password = document.getElementById('signupPassword').value;
+
+            if (!name || !email || !course || !level || !password) {
+                document.getElementById('signupError').style.display = 'block';
+                document.getElementById('signupError').textContent = 'Please fill in all fields';
+                return;
+            }
+
+            if (password.length < 6) {
+                document.getElementById('signupError').style.display = 'block';
+                document.getElementById('signupError').textContent = 'Password must be at least 6 characters';
+                return;
+            }
+
+            const btn = document.getElementById('signupBtn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = 'Creating...';
+            btn.disabled = true;
+
+            try {
+                console.log("Creating user with email:", email);
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+                console.log("User created successfully:", user.uid);
+
+                // Create user document BEFORE the auth state listener tries to read it
+                const userData = {
+                    name: name,
+                    email: email,
+                    course: course,
+                    level: level,
+                    photoURL: `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=1B5E20&color=FFD700&size=300`,
+                    createdAt: serverTimestamp(),
+                    verified: email.endsWith('@funaab.edu.ng'),
+                    interests: [],
+                    bio: '',
+                    likes: [],
+                    dislikes: [],
+                    matches: []
+                };
+                
+                console.log("Creating user document in Firestore");
+                await setDoc(doc(db, 'users', user.uid), userData);
+                console.log("User document created successfully");
+
+                // Force update the UI immediately since we know the user is valid
+                window.currentUser = user;
+                window.currentUserData = userData;
+                
+                // Manually trigger the UI transition
+                document.getElementById('authScreen').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'block';
+                
+                // Initialize the app
+                updateProfileUI();
+                loadPotentialMatches();
+                loadUserMatches();
+                loadConversations();
+                setupFounderWall();
+                
+                console.log("Signup complete - UI updated");
+                
+            } catch (error) {
+                console.error('Signup error:', error);
+                document.getElementById('signupError').style.display = 'block';
+                document.getElementById('signupError').textContent = error.message;
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        };
+
+        window.handleLoginClick = async function() {
+            console.log("Login clicked");
+            
+            // Validate form first
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                document.getElementById('loginError').style.display = 'block';
+                document.getElementById('loginError').textContent = 'Please enter email and password';
+                return;
+            }
+
+            const btn = document.getElementById('loginBtn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = 'Logging in...';
+            btn.disabled = true;
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                // Success - auth state change will handle the redirect
+                console.log("Login successful");
+                
+            } catch (error) {
+                console.error('Login error:', error);
+                document.getElementById('loginError').style.display = 'block';
+                document.getElementById('loginError').textContent = error.message;
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        };
+
+        window.signInWithGoogle = async function() {
+            console.log("Google signin clicked");
+            try {
+                const provider = new GoogleAuthProvider();
+                const result = await signInWithPopup(auth, provider);
+                const user = result.user;
+                console.log("Google signin successful:", user.uid);
+                
+                const userDoc = await getDoc(doc(db, 'users', user.uid));
+                if (!userDoc.exists()) {
+                    console.log("Creating new user document for Google user");
+                    await setDoc(doc(db, 'users', user.uid), {
+                        name: user.displayName,
+                        email: user.email,
+                        course: '',
+                        level: '',
+                        photoURL: user.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.displayName)}&background=1B5E20&color=FFD700&size=300`,
+                        createdAt: serverTimestamp(),
+                        verified: user.email.endsWith('@funaab.edu.ng'),
+                        interests: [],
+                        bio: '',
+                        likes: [],
+                        dislikes: [],
+                        matches: []
+                    });
+                }
+            } catch (error) {
+                console.error('Google signin error:', error);
+                alert('Google sign in failed: ' + error.message);
+            }
+        };
+
+        window.logout = function() {
+            console.log("Logout clicked");
+            signOut(auth);
+        };
+
+        // Expose Firebase instances and functions to window for other scripts
+        window.firebaseApp = app;
+        window.firebaseAuth = auth;
+        window.firebaseDb = db;
+        window.firebaseStorage = storage;
+        window.createUserWithEmailAndPassword = createUserWithEmailAndPassword;
+        window.signInWithEmailAndPassword = signInWithEmailAndPassword;
+        window.signInWithPopup = signInWithPopup;
+        window.GoogleAuthProvider = GoogleAuthProvider;
+        window.onAuthStateChanged = onAuthStateChanged;
+        window.signOut = signOut;
+        window.doc = doc;
+        window.setDoc = setDoc;
+        window.getDoc = getDoc;
+        window.updateDoc = updateDoc;
+        window.collection = collection;
+        window.query = query;
+        window.where = where;
+        window.getDocs = getDocs;
+        window.addDoc = addDoc;
+        window.serverTimestamp = serverTimestamp;
+        window.arrayUnion = arrayUnion;
+        window.onSnapshot = onSnapshot;
+        window.orderBy = orderBy;
+        window.ref = ref;
+        window.uploadBytes = uploadBytes;
+        window.getDownloadURL = getDownloadURL;
+
+        // Auth state listener
+        onAuthStateChanged(auth, async (user) => {
+            console.log("Auth state changed:", user ? "logged in" : "logged out");
+            
+            if (user) {
+                window.currentUser = user;
+                
+                // Wait for user document to exist with retry logic
+                let userDoc = null;
+                let retries = 0;
+                const maxRetries = 10;
+                
+                while (retries < maxRetries) {
+                    userDoc = await getDoc(doc(db, 'users', user.uid));
+                    if (userDoc.exists()) {
+                        break;
+                    }
+                    // Wait 500ms before retrying
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                    retries++;
+                }
+                
+                if (userDoc && userDoc.exists()) {
+                    window.currentUserData = userDoc.data();
+                    document.getElementById('authScreen').style.display = 'none';
+                    document.getElementById('mainApp').style.display = 'block';
+                    updateProfileUI();
+                    loadPotentialMatches();
+                    loadUserMatches();
+                    loadConversations();
+                    setupFounderWall();
+                } else {
+                    // Document still doesn't exist after retries - might be a new Google sign-in user
+                    // Create a basic profile for them
+                    if (user.displayName) {
+                        await setDoc(doc(db, 'users', user.uid), {
+                            name: user.displayName,
+                            email: user.email,
+                            course: '',
+                            level: '',
+                            photoURL: user.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.displayName)}&background=1B5E20&color=FFD700&size=300`,
+                            createdAt: serverTimestamp(),
+                            verified: user.email.endsWith('@funaab.edu.ng'),
+                            interests: [],
+                            bio: '',
+                            likes: [],
+                            dislikes: [],
+                            matches: []
+                        });
+                        
+                        // Reload the page to get the fresh data
+                        window.location.reload();
+                    }
+                }
+            } else {
+                window.currentUser = null;
+                window.currentUserData = null;
+                document.getElementById('authScreen').style.display = 'flex';
+                document.getElementById('mainApp').style.display = 'none';
+            }
+        });
+        
+        // Export navigation functions to window for consistency
+        window.showSignup = showSignup;
+        window.showLogin = showLogin;
+        
+        console.log("Firebase module initialized successfully");
+    </script>
+
+    <script>
+        // Global variables
+        let currentUser = null;
+        let currentUserData = null;
+        let potentialMatches = [];
+        let currentMatchIndex = 0;
+        let userMatches = [];
+        let selectedInterests = [];
+        let currentPhotoBase64 = null;
+        let currentChatPartner = null;
+        let messagesUnsubscribe = null;
+        
+        let allUsers = [];
+        let swipedUserIds = new Set();
+
+        // Note: showSignup and showLogin are now defined in the inline script above
+
+        function updateProfileUI() {
+            if (!window.currentUserData) return;
+            
+            document.getElementById('profileName').textContent = window.currentUserData.name;
+            document.getElementById('profileMeta').textContent = 
+                `${window.currentUserData.course || 'Student'} Ã¢ÂÂ¢ ${window.currentUserData.level || ''} Level`;
+            
+            const bio = window.currentUserData.bio || 'No bio yet. Tap Edit Profile to add one!';
+            document.getElementById('profileBio').textContent = bio;
+            
+            const photoURL = window.currentUserData.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(window.currentUserData.name)}&background=1B5E20&color=FFD700&size=300`;
+            document.getElementById('profilePic').src = photoURL;
+            document.getElementById('navProfilePic').src = photoURL;
+            
+            const interestsContainer = document.getElementById('profileInterests');
+            interestsContainer.innerHTML = '';
+            if (window.currentUserData.interests && window.currentUserData.interests.length > 0) {
+                window.currentUserData.interests.forEach(interest => {
+                    const tag = document.createElement('span');
+                    tag.className = 'interest-tag';
+                    tag.textContent = interest;
+                    interestsContainer.appendChild(tag);
+                });
+            }
+            
+            const verified = window.currentUserData.verified || window.currentUserData.email.endsWith('@funaab.edu.ng');
+            document.getElementById('verificationStatus').innerHTML = 
+                verified ? '<i class="fas fa-check-circle"></i> Student Verified' : '<i class="fas fa-user"></i> Not Verified';
+        }
+
+        function openEditProfile() {
+            if (!window.currentUserData) return;
+            
+            document.getElementById('editBio').value = window.currentUserData.bio || '';
+            
+            selectedInterests = window.currentUserData.interests || [];
+            const interestTags = document.querySelectorAll('#interestsSelection .interest-tag');
+            interestTags.forEach(tag => {
+                if (selectedInterests.includes(tag.textContent)) {
+                    tag.classList.add('selected');
+                } else {
+                    tag.classList.remove('selected');
+                }
+            });
+            
+            const previewPhoto = document.getElementById('previewPhoto');
+            const cameraIcon = document.getElementById('cameraIcon');
+            const uploadText = document.getElementById('uploadText');
+            
+            if (window.currentUserData.photoURL && !window.currentUserData.photoURL.includes('ui-avatars.com')) {
+                previewPhoto.src = window.currentUserData.photoURL;
+                previewPhoto.style.display = 'block';
+                cameraIcon.style.display = 'none';
+                uploadText.style.display = 'none';
+            } else {
+                previewPhoto.style.display = 'none';
+                cameraIcon.style.display = 'block';
+                uploadText.style.display = 'block';
+            }
+            
+            currentPhotoBase64 = null;
+            document.getElementById('editProfileModal').classList.add('show');
+        }
+
+        function closeEditProfile() {
+            document.getElementById('editProfileModal').classList.remove('show');
+            document.getElementById('successMsg').style.display = 'none';
+            document.getElementById('errorMsg').style.display = 'none';
+        }
+
+        function showError(message) {
+            const errorEl = document.getElementById('errorMsg');
+            document.getElementById('errorText').textContent = message;
+            errorEl.style.display = 'block';
+            setTimeout(() => {
+                errorEl.style.display = 'none';
+            }, 5000);
+        }
+
+        function toggleInterest(element) {
+            const interest = element.textContent;
+            if (element.classList.contains('selected')) {
+                element.classList.remove('selected');
+                selectedInterests = selectedInterests.filter(i => i !== interest);
+            } else {
+                element.classList.add('selected');
+                selectedInterests.push(interest);
+            }
+        }
+
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            if (file.size > 2 * 1024 * 1024) {
+                showError('Image is too large. Please choose an image under 2MB.');
+                return;
+            }
+            
+            if (!file.type.startsWith('image/')) {
+                showError('Please select a valid image file.');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentPhotoBase64 = e.target.result;
+                const previewPhoto = document.getElementById('previewPhoto');
+                previewPhoto.src = e.target.result;
+                previewPhoto.style.display = 'block';
+                document.getElementById('cameraIcon').style.display = 'none';
+                document.getElementById('uploadText').style.display = 'none';
+            };
+            reader.onerror = function() {
+                showError('Failed to read image. Please try again.');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // OPTION 1: Resize image and save as base64 to Firestore (NO Firebase Storage upload)
+        function resizeImage(base64, maxWidth, maxHeight) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = function() {
+                    let width = img.width;
+                    let height = img.height;
+                    
+                    if (width > height) {
+                        if (width > maxWidth) {
+                            height *= maxWidth / width;
+                            width = maxWidth;
+                        }
+                    } else {
+                        if (height > maxHeight) {
+                            width *= maxHeight / height;
+                            height = maxHeight;
+                        }
+                    }
+                    
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    
+                    // Compress to JPEG with 0.7 quality for smaller size
+                    resolve(canvas.toDataURL('image/jpeg', 0.7));
+                };
+                img.onerror = reject;
+                img.src = base64;
+            });
+        }
+
+        async function saveProfile(e) {
+            e.preventDefault();
+            const btn = document.getElementById('saveProfileBtn');
+            const originalBtnContent = '<i class="fas fa-save"></i> Save Changes';
+            
+            if (btn.disabled) return;
+            
+            btn.innerHTML = '<span class="loading-spinner"></span> Saving...';
+            btn.disabled = true;
+
+            try {
+                const updateDoc = window.updateDoc;
+                const doc = window.doc;
+                const db = window.firebaseDb;
+                
+                const updates = {
+                    bio: document.getElementById('editBio').value,
+                    interests: selectedInterests
+                };
+
+                // If there's a new photo, resize it and save as base64 directly to Firestore
+                if (currentPhotoBase64 && currentPhotoBase64.startsWith('data:')) {
+                    btn.innerHTML = '<span class="loading-spinner"></span> Processing photo...';
+                    
+                    // Resize to max 400x400 to keep Firestore document under 1MB limit
+                    const resizedBase64 = await resizeImage(currentPhotoBase64, 400, 400);
+                    updates.photoURL = resizedBase64; // Save directly to Firestore (NO Storage upload)
+                }
+
+                // Save to Firestore
+                await updateDoc(doc(db, 'users', window.currentUser.uid), updates);
+                
+                // Update local data
+                window.currentUserData = { ...window.currentUserData, ...updates };
+                updateProfileUI();
+                
+                // Show success
+                document.getElementById('successMsg').style.display = 'block';
+                currentPhotoBase64 = null;
+                
+                setTimeout(() => {
+                    closeEditProfile();
+                    document.getElementById('successMsg').style.display = 'none';
+                }, 1500);
+
+            } catch (error) {
+                console.error('Save error:', error);
+                showError('Error saving profile: ' + error.message);
+                btn.innerHTML = originalBtnContent;
+                btn.disabled = false;
+            }
+        }
+
+        async function loadPotentialMatches() {
+            const collection = window.collection;
+            const getDocs = window.getDocs;
+            const db = window.firebaseDb;
+
+            try {
+                if (allUsers.length === 0) {
+                    const usersSnapshot = await getDocs(collection(db, 'users'));
+                    
+                    usersSnapshot.forEach(docSnap => {
+                        if (docSnap.id !== window.currentUser.uid) {
+                            allUsers.push({ id: docSnap.id, ...docSnap.data() });
+                        }
+                    });
+                    
+                    shuffleArray(allUsers);
+                }
+
+                potentialMatches = allUsers.filter(user => !swipedUserIds.has(user.id));
+                
+                if (potentialMatches.length === 0) {
+                    swipedUserIds.clear();
+                    shuffleArray(allUsers);
+                    potentialMatches = [...allUsers];
+                }
+
+                currentMatchIndex = 0;
+                renderCurrentCard();
+            } catch (error) {
+                console.error('Error loading matches:', error);
+                document.getElementById('cardContainer').innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-circle" style="font-size: 3rem; color: var(--red);"></i>
+                        <h3>Error loading profiles</h3>
+                        <p>Please refresh the page to try again</p>
+                    </div>
+                `;
+            }
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function renderCurrentCard() {
+            const container = document.getElementById('cardContainer');
+            
+            if (potentialMatches.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-sync fa-spin" style="font-size: 3rem; color: var(--funaab-green);"></i>
+                        <h3>Finding more students...</h3>
+                    </div>
+                `;
+                setTimeout(loadPotentialMatches, 1000);
+                return;
+            }
+
+            const user = potentialMatches[currentMatchIndex];
+            
+            container.innerHTML = `
+                <div class="card" id="currentCard">
+                    <div class="swipe-indicator swipe-like">LIKE</div>
+                    <div class="swipe-indicator swipe-nope">NOPE</div>
+                    
+                    ${user.verified ? `
+                        <div class="verification-badge">
+                            <i class="fas fa-check-circle"></i> Verified
+                        </div>
+                    ` : ''}
+                    
+                    <div class="card-image">
+                        <img src="${user.photoURL}" alt="${user.name}" onerror="this.src='https://ui-avatars.com/api/?name=Student&background=1B5E20&color=FFD700'">
+                        <div class="image-overlay"></div>
+                    </div>
+                    
+                    <div class="card-info">
+                        <h2 class="card-name">${user.name}, ${user.level || 'Student'}</h2>
+                        <div class="card-details">
+                            <div class="detail-item">
+                                <i class="fas fa-graduation-cap"></i>
+                                <span>${user.course || 'FUNAAB Student'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-quote-left"></i>
+                                <span>${user.bio || 'No bio yet'}</span>
+                            </div>
+                        </div>
+                        <div class="interests">
+                            ${(user.interests || []).slice(0, 4).map(i => 
+                                `<span class="interest-tag">${i}</span>`
+                            ).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            initSwipe();
+        }
+
+        function initSwipe() {
+            const card = document.getElementById('currentCard');
+            if (!card) return;
+
+            let startX = 0;
+            let currentX = 0;
+            let isDragging = false;
+
+            card.addEventListener('mousedown', startDrag);
+            card.addEventListener('touchstart', startDrag, {passive: true});
+
+            function startDrag(e) {
+                isDragging = true;
+                card.classList.add('dragging');
+                startX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+                
+                document.addEventListener('mousemove', drag);
+                document.addEventListener('touchmove', drag, {passive: true});
+                document.addEventListener('mouseup', endDrag);
+                document.addEventListener('touchend', endDrag);
+            }
+
+            function drag(e) {
+                if (!isDragging) return;
+                e.preventDefault();
+                
+                currentX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+                const diff = currentX - startX;
+                const rotation = diff * 0.1;
+                
+                card.style.transform = `translateX(${diff}px) rotate(${rotation}deg)`;
+                
+                if (diff > 50) {
+                    card.classList.add('like');
+                    card.classList.remove('nope');
+                } else if (diff < -50) {
+                    card.classList.add('nope');
+                    card.classList.remove('like');
+                } else {
+                    card.classList.remove('like', 'nope');
+                }
+            }
+
+            function endDrag() {
+                if (!isDragging) return;
+                isDragging = false;
+                card.classList.remove('dragging');
+                
+                const diff = currentX - startX;
+                
+                if (diff > 100) {
+                    card.style.transform = 'translateX(1000px) rotate(30deg)';
+                    setTimeout(() => handleSwipe('right'), 300);
+                } else if (diff < -100) {
+                    card.style.transform = 'translateX(-1000px) rotate(-30deg)';
+                    setTimeout(() => handleSwipe('left'), 300);
+                } else {
+                    card.style.transform = '';
+                    card.classList.remove('like', 'nope');
+                }
+                
+                document.removeEventListener('mousemove', drag);
+                document.removeEventListener('touchmove', drag);
+                document.removeEventListener('mouseup', endDrag);
+                document.removeEventListener('touchend', endDrag);
+            }
+        }
+
+        function swipe(direction) {
+            const card = document.getElementById('currentCard');
+            if (!card) return;
+
+            if (direction === 'right') {
+                card.style.transform = 'translateX(1000px) rotate(30deg)';
+                setTimeout(() => handleSwipe('right'), 300);
+            } else {
+                card.style.transform = 'translateX(-1000px) rotate(-30deg)';
+                setTimeout(() => handleSwipe('left'), 300);
+            }
+        }
+
+        async function handleSwipe(direction) {
+            if (currentMatchIndex >= potentialMatches.length) {
+                loadPotentialMatches();
+                return;
+            }
+            
+            const addDoc = window.addDoc;
+            const collection = window.collection;
+            const serverTimestamp = window.serverTimestamp;
+            const doc = window.doc;
+            const updateDoc = window.updateDoc;
+            const arrayUnion = window.arrayUnion;
+            const getDoc = window.getDoc;
+            const db = window.firebaseDb;
+
+            const targetUser = potentialMatches[currentMatchIndex];
+            
+            swipedUserIds.add(targetUser.id);
+            
+            try {
+                await addDoc(collection(db, 'swipes'), {
+                    swiper: window.currentUser.uid,
+                    swiped: targetUser.id,
+                    direction: direction,
+                    timestamp: serverTimestamp()
+                });
+
+                const userRef = doc(db, 'users', window.currentUser.uid);
+                
+                if (direction === 'right') {
+                    await updateDoc(userRef, {
+                        likes: arrayUnion(targetUser.id)
+                    });
+                    
+                    const targetUserDoc = await getDoc(doc(db, 'users', targetUser.id));
+                    if (targetUserDoc.exists()) {
+                        const targetLikes = targetUserDoc.data().likes || [];
+                        if (targetLikes.includes(window.currentUser.uid)) {
+                            await createMatch(targetUser);
+                        }
+                    }
+                } else {
+                    await updateDoc(userRef, {
+                        dislikes: arrayUnion(targetUser.id)
+                    });
+                }
+                
+            } catch (error) {
+                console.error('Swipe error:', error);
+                swipedUserIds.delete(targetUser.id);
+            }
+            
+            currentMatchIndex++;
+            
+            if (currentMatchIndex >= potentialMatches.length) {
+                loadPotentialMatches();
+            } else {
+                renderCurrentCard();
+            }
+        }
+
+        function superLike() {
+            handleSwipe('right');
+        }
+
+        function undoSwipe() {
+            alert('Undo coming soon!');
+        }
+
+        async function createMatch(matchedUser) {
+            const setDoc = window.setDoc;
+            const doc = window.doc;
+            const serverTimestamp = window.serverTimestamp;
+            const updateDoc = window.updateDoc;
+            const arrayUnion = window.arrayUnion;
+            const db = window.firebaseDb;
+
+            const matchId = [window.currentUser.uid, matchedUser.id].sort().join('_');
+            
+            await setDoc(doc(db, 'matches', matchId), {
+                users: [window.currentUser.uid, matchedUser.id],
+                user1: window.currentUser.uid,
+                user2: matchedUser.id,
+                timestamp: serverTimestamp(),
+                lastMessage: null
+            });
+
+            await updateDoc(doc(db, 'users', window.currentUser.uid), {
+                matches: arrayUnion(matchedUser.id)
+            });
+            
+            await updateDoc(doc(db, 'users', matchedUser.id), {
+                matches: arrayUnion(window.currentUser.uid)
+            });
+
+            document.getElementById('matchName').textContent = matchedUser.name;
+            document.getElementById('myMatchAvatar').src = window.currentUserData.photoURL;
+            document.getElementById('theirMatchAvatar').src = matchedUser.photoURL;
+            document.getElementById('matchPopup').classList.add('show');
+            
+            loadUserMatches();
+        }
+
+        function closeMatch() {
+            document.getElementById('matchPopup').classList.remove('show');
+        }
+
+        function startChatFromMatch() {
+            closeMatch();
+            const matchedUser = userMatches.find(m => m.name === document.getElementById('matchName').textContent);
+            if (matchedUser) {
+                openChat(matchedUser.id, matchedUser);
+            }
+        }
+
+        async function loadUserMatches() {
+            const collection = window.collection;
+            const query = window.query;
+            const where = window.where;
+            const getDocs = window.getDocs;
+            const doc = window.doc;
+            const getDoc = window.getDoc;
+            const db = window.firebaseDb;
+
+            try {
+                const matchesQuery = query(
+                    collection(db, 'matches'),
+                    where('users', 'array-contains', window.currentUser.uid)
+                );
+                
+                const matchesSnapshot = await getDocs(matchesQuery);
+                const grid = document.getElementById('matchesGrid');
+                userMatches = [];
+                
+                if (matchesSnapshot.empty) {
+                    grid.innerHTML = `
+                        <div class="empty-state" style="grid-column: 1/-1;">
+                            <i class="fas fa-heart" style="font-size: 3rem; color: var(--funaab-green); opacity: 0.3;"></i>
+                            <h3>No matches yet</h3>
+                            <p>Keep swiping to find your connections!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                grid.innerHTML = '';
+                
+                for (const matchDoc of matchesSnapshot.docs) {
+                    const matchData = matchDoc.data();
+                    const otherUserId = matchData.user1 === window.currentUser.uid ? matchData.user2 : matchData.user1;
+                    
+                    const otherUserDoc = await getDoc(doc(db, 'users', otherUserId));
+                    if (otherUserDoc.exists()) {
+                        const otherUser = { id: otherUserId, ...otherUserDoc.data() };
+                        userMatches.push(otherUser);
+                        
+                        const matchCard = document.createElement('div');
+                        matchCard.className = 'match-card';
+                        matchCard.innerHTML = `
+                            <img src="${otherUser.photoURL}" alt="${otherUser.name}">
+                            <button class="chat-btn" onclick="openChat('${otherUserId}', {name: '${otherUser.name}', photoURL: '${otherUser.photoURL}'})">
+                                <i class="fas fa-comment"></i>
+                            </button>
+                            <div class="match-info">
+                                <div class="match-name">${otherUser.name}</div>
+                                <div style="font-size: 0.85rem; color: var(--gray);">${otherUser.course}</div>
+                            </div>
+                        `;
+                        grid.appendChild(matchCard);
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading matches:', error);
+            }
+        }
+        async function loadConversations() {
+            const collection = window.collection;
+            const query = window.query;
+            const where = window.where;
+            const getDocs = window.getDocs;
+            const doc = window.doc;
+            const getDoc = window.getDoc;
+            const orderBy = window.orderBy;
+            const db = window.firebaseDb;
+            
+            try {
+                const matchesQuery = query(
+                    collection(db, 'matches'),
+                    where('users', 'array-contains', window.currentUser.uid)
+                );
+                
+                const matchesSnapshot = await getDocs(matchesQuery);
+                const chatList = document.getElementById('chatList');
+                
+                // Clear existing content first to prevent duplicates
+                chatList.innerHTML = '';
+                
+                if (matchesSnapshot.empty) {
+                    chatList.innerHTML = '<div class="empty-state"><p>No conversations yet</p></div>';
+                    return;
+                }
+
+                const processedIds = new Set();
+
+                for (const matchDoc of matchesSnapshot.docs) {
+                    const matchData = matchDoc.data();
+                    const otherUserId = matchData.user1 === window.currentUser.uid ? matchData.user2 : matchData.user1;
+                    
+                    // Skip if we already processed this conversation (prevents duplicates)
+                    if (processedIds.has(otherUserId)) continue;
+                    processedIds.add(otherUserId);
+                    
+                    const otherUserDoc = await getDoc(doc(db, 'users', otherUserId));
+                    if (otherUserDoc.exists()) {
+                        const otherUser = otherUserDoc.data();
+                        
+                        const messagesQuery = query(
+                            collection(db, 'matches', matchDoc.id, 'messages'),
+                            orderBy('timestamp', 'desc')
+                        );
+                        const messagesSnapshot = await getDocs(messagesQuery);
+                        const lastMessage = messagesSnapshot.empty ? null : messagesSnapshot.docs[0].data();
+                        
+                        const isFounderChat = otherUser.email === FOUNDER_EMAIL || otherUser.role === 'founder';
+                        
+                        const chatItem = document.createElement('div');
+                        chatItem.className = 'chat-item';
+                        chatItem.onclick = () => openChat(otherUserId, otherUser, isFounderChat);
+                        chatItem.innerHTML = `
+                            <div class="chat-avatar">
+                                <img src="${otherUser.photoURL}" alt="${otherUser.name}" style="${isFounderChat ? 'border-color: var(--funaab-gold);' : ''}">
+                                ${isFounderChat ? '<span style="position:absolute; bottom:3px; right:3px; width:14px; height:14px; background: var(--funaab-gold); border:3px solid white; border-radius:50%;"></span>' : '<span class="online-status"></span>'}
+                            </div>
+                            <div class="chat-details">
+                                <div class="chat-name">
+                                    ${otherUser.name} ${isFounderChat ? '<span class="founder-badge">Official</span>' : ''}
+                                    <span class="chat-time">${lastMessage ? formatTime(lastMessage.timestamp) : ''}</span>
+                                </div>
+                                <div class="chat-preview">
+                                    ${lastMessage ? (lastMessage.isBroadcast ? '<i class="fas fa-bullhorn" style="color:var(--funaab-gold);"></i> ' : (lastMessage.sender === window.currentUser.uid ? 'You: ' : '')) + lastMessage.text : 'Start a conversation...'}
+                                </div>
+                            </div>
+                        `;
+                        chatList.appendChild(chatItem);
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading conversations:', error);
+            }
+        }
+
+        function formatTime(timestamp) {
+            if (!timestamp) return '';
+            const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+            
+            if (diff < 60000) return 'Just now';
+            if (diff < 3600000) return Math.floor(diff/60000) + 'm ago';
+            if (diff < 86400000) return Math.floor(diff/3600000) + 'h ago';
+            return date.toLocaleDateString();
+        }
+
+        async function openChat(userId, userData, isFounderBroadcast = false) {
+            currentChatPartner = { id: userId, ...userData };
+            
+            const isFounderChat = isFounderBroadcast || userData.email === FOUNDER_EMAIL || userData.role === 'founder';
+            
+            document.getElementById('chatPartnerName').innerHTML = `
+                ${userData.name} 
+                ${isFounderChat ? '<span class="founder-badge">Official</span>' : ''}
+            `;
+            document.getElementById('chatPartnerPhoto').src = userData.photoURL;
+            
+            // If this is a founder broadcast chat and user is NOT the founder, hide input
+            const chatInputArea = document.querySelector('#chat .chat-input-area');
+            if (chatInputArea) {
+                if (isFounderChat && !isFounder) {
+                    chatInputArea.innerHTML = `
+                        <div style="width:100%; text-align:center; padding:12px; background:#FFF3E0; color:#E65100; border-radius:25px; font-weight:600; font-size:0.9rem;">
+                            <i class="fas fa-lock"></i> This is a broadcast channel. Replies are disabled.
+                        </div>
+                    `;
+                } else {
+                    // Restore original input area for normal chats or founder
+                    chatInputArea.innerHTML = `
+                        <input type="text" class="chat-input" id="messageInput" placeholder="Type a message..." onkeypress="handleKeyPress(event)">
+                        <button class="send-btn" onclick="sendMessage()">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    `;
+                }
+            }
+            
+            showView('chat');
+            loadMessages(userId, isFounderChat);
+        }
+
+        function backToMessages() {
+            if (messagesUnsubscribe) {
+                messagesUnsubscribe();
+                messagesUnsubscribe = null;
+            }
+            showView('messages');
+            loadConversations();
+        }
+
+        async function loadMessages(partnerId, isFounderChat = false) {
+            const collection = window.collection;
+            const query = window.query;
+            const orderBy = window.orderBy;
+            const onSnapshot = window.onSnapshot;
+            const doc = window.doc;
+            const getDoc = window.getDoc;
+            const db = window.firebaseDb;
+            
+            const matchId = [window.currentUser.uid, partnerId].sort().join('_');
+            const messagesContainer = document.getElementById('messagesContainer');
+            
+            if (messagesUnsubscribe) {
+                messagesUnsubscribe();
+            }
+            
+            const messagesQuery = query(
+                collection(db, 'matches', matchId, 'messages'),
+                orderBy('timestamp', 'asc')
+            );
+            
+            messagesUnsubscribe = onSnapshot(messagesQuery, (snapshot) => {
+                // Clear all messages first to prevent duplicates from listener re-fires
+                messagesContainer.innerHTML = '';
+                snapshot.docChanges().forEach(change => {
+                    if (change.type === 'added' || change.type === 'modified') {
+                        const msg = change.doc.data();
+                        const isSent = msg.sender === window.currentUser.uid;
+                        const isBroadcast = msg.isBroadcast || isFounderChat;
+                        
+                        const messageDiv = document.createElement('div');
+                        
+                        if (isBroadcast && !isSent) {
+                            // Founder broadcast message styling
+                            messageDiv.className = 'message founder-message';
+                            messageDiv.innerHTML = `
+                                <div style="display:flex; align-items:center; gap:8px; margin-bottom:5px;">
+                                    <img src="${msg.senderPhoto || 'https://ui-avatars.com/api/?name=Founder&background=FFD700&color=1B5E20'}" style="width:24px; height:24px; border-radius:50%; object-fit:cover;">
+                                    <strong>The Founder</strong>
+                                    <span class="founder-badge">Official</span>
+                                </div>
+                                ${msg.text}
+                                <div class="message-time">${formatTime(msg.timestamp)}</div>
+                            `;
+                        } else {
+                            // Normal message styling
+                            messageDiv.className = `message ${isSent ? 'sent' : 'received'}`;
+                            messageDiv.innerHTML = `
+                                ${msg.text}
+                                <div class="message-time">${formatTime(msg.timestamp)}</div>
+                            `;
+                        }
+                        messagesContainer.appendChild(messageDiv);
+                    }
+                });
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            });
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            
+            if (!text || !currentChatPartner) return;
+            
+            const addDoc = window.addDoc;
+            const collection = window.collection;
+            const serverTimestamp = window.serverTimestamp;
+            const doc = window.doc;
+            const updateDoc = window.updateDoc;
+            const db = window.firebaseDb;
+            
+            const matchId = [window.currentUser.uid, currentChatPartner.id].sort().join('_');
+            
+            try {
+                await addDoc(collection(db, 'matches', matchId, 'messages'), {
+                    sender: window.currentUser.uid,
+                    text: text,
+                    timestamp: serverTimestamp()
+                });
+                
+                await updateDoc(doc(db, 'matches', matchId), {
+                    lastMessage: text,
+                    lastMessageTime: serverTimestamp()
+                });
+                
+                input.value = '';
+            } catch (error) {
+                console.error('Error sending message:', error);
+                alert('Failed to send message');
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function showView(viewName) {
+            if (viewName !== 'chat' && messagesUnsubscribe) {
+                messagesUnsubscribe();
+                messagesUnsubscribe = null;
+            }
+            
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+            
+            document.getElementById(viewName).classList.add('active');
+            
+            const navLinks = document.querySelectorAll('.nav-links a');
+            if (viewName === 'discover') navLinks[0].classList.add('active');
+            if (viewName === 'matches') navLinks[1].classList.add('active');
+            if (viewName === 'messages') navLinks[2].classList.add('active');
+            if (viewName === 'founderWall' && navLinks[3]) navLinks[3].classList.add('active');
+            
+            if (viewName === 'messages') loadConversations();
+            if (viewName === 'matches') loadUserMatches();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') swipe('right');
+            if (e.key === 'ArrowLeft') swipe('left');
+        });
+        
+        // ==================== FOUNDER'S WALL ====================
+        
+        const FOUNDER_EMAIL = "Odugbebeemmanuel2018@gmail.com"; // Change this to YOUR email
+        let isFounder = false;
+        let founderWallUnsubscribe = null;
+        
+        function checkIfFounder() {
+            if (!window.currentUserData) return false;
+            // You can check by email, or by a special flag in Firestore
+            // For now, checking if email matches founder email
+            isFounder = window.currentUserData.email === FOUNDER_EMAIL;
+            
+            // Also check for a custom 'role' field if you set one in Firestore
+            if (window.currentUserData.role === 'founder') {
+                isFounder = true;
+            }
+            
+            return isFounder;
+        }
+        
+        function setupFounderWall() {
+            const isUserFounder = checkIfFounder();
+            const founderNav = document.getElementById('founderWallNav');
+            const inputArea = document.getElementById('founderInputArea');
+            const readOnlyNotice = document.getElementById('founderReadOnlyNotice');
+            
+            if (isUserFounder) {
+                // Founder view: show nav link, show input, hide read-only notice
+                if (founderNav) founderNav.style.display = 'flex';
+                if (inputArea) inputArea.style.display = 'flex';
+                if (readOnlyNotice) readOnlyNotice.style.display = 'none';
+            } else {
+                // Regular user view: show nav link, hide input, show read-only notice
+                if (founderNav) founderNav.style.display = 'flex';
+                if (inputArea) inputArea.style.display = 'none';
+                if (readOnlyNotice) readOnlyNotice.style.display = 'block';
+            }
+        }
+        
+        async function sendFounderMessage() {
+            if (!isFounder) {
+                alert('Only The Founder can send messages here.');
+                return;
+            }
+            
+            const input = document.getElementById('founderMessageInput');
+            const text = input.value.trim();
+            
+            if (!text) return;
+            
+            const db = window.firebaseDb;
+            const collection = window.collection;
+            const addDoc = window.addDoc;
+            const serverTimestamp = window.serverTimestamp;
+            
+            try {
+                // Add to founder's wall collection
+                await addDoc(collection(db, 'founderWall'), {
+                    text: text,
+                    sender: window.currentUser.uid,
+                    senderName: window.currentUserData.name,
+                    senderPhoto: window.currentUserData.photoURL,
+                    timestamp: serverTimestamp(),
+                    type: 'text'
+                });
+                
+                // Broadcast to ALL users' DMs
+                await broadcastToAllUsers(text);
+                
+                input.value = '';
+            } catch (error) {
+                console.error('Error sending founder message:', error);
+                alert('Failed to send message: ' + error.message);
+            }
+        }
+        
+        async function broadcastToAllUsers(text) {
+            const db = window.firebaseDb;
+            const collection = window.collection;
+            const getDocs = window.getDocs;
+            const setDoc = window.setDoc;
+            const doc = window.doc;
+            const serverTimestamp = window.serverTimestamp;
+            const addDoc = window.addDoc;
+            
+            try {
+                // Get all users
+                const usersSnapshot = await getDocs(collection(db, 'users'));
+                
+                // Create/update a special "founder" match document for each user
+                const broadcastPromises = [];
+                
+                usersSnapshot.forEach(userDoc => {
+                    const userId = userDoc.id;
+                    
+                    // Skip sending to yourself
+                    if (userId === window.currentUser.uid) return;
+                    
+                    const matchId = [window.currentUser.uid, userId].sort().join('_');
+                    const matchRef = doc(db, 'matches', matchId);
+                    
+                    // Create match if it doesn't exist
+                    const matchPromise = setDoc(matchRef, {
+                        users: [window.currentUser.uid, userId],
+                        user1: window.currentUser.uid,
+                        user2: userId,
+                        timestamp: serverTimestamp(),
+                        lastMessage: text,
+                        lastMessageTime: serverTimestamp(),
+                        isFounderBroadcast: true
+                    }, { merge: true }).then(() => {
+                        // Add the message to the conversation
+                        return addDoc(collection(db, 'matches', matchId, 'messages'), {
+                            sender: window.currentUser.uid,
+                            text: text,
+                            timestamp: serverTimestamp(),
+                            isBroadcast: true,
+                            senderName: 'The Founder',
+                            senderPhoto: window.currentUserData.photoURL
+                        });
+                    });
+                    
+                    broadcastPromises.push(matchPromise);
+                });
+                
+                await Promise.all(broadcastPromises);
+                console.log('Broadcast sent to all users');
+                
+            } catch (error) {
+                console.error('Broadcast error:', error);
+            }
+        }
+        
+        function handleFounderKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendFounderMessage();
+            }
+        }
+        
+        function loadFounderWallMessages() {
+            const db = window.firebaseDb;
+            const collection = window.collection;
+            const query = window.query;
+            const orderBy = window.orderBy;
+            const onSnapshot = window.onSnapshot;
+            
+            const messagesContainer = document.getElementById('founderWallMessages');
+            
+            if (founderWallUnsubscribe) {
+                founderWallUnsubscribe();
+            }
+            
+            const messagesQuery = query(
+                collection(db, 'founderWall'),
+                orderBy('timestamp', 'asc')
+            );
+            
+            founderWallUnsubscribe = onSnapshot(messagesQuery, (snapshot) => {
+                messagesContainer.innerHTML = '';
+                
+                if (snapshot.empty) {
+                    messagesContainer.innerHTML = `
+                        <div class="empty-state" style="padding:40px 20px;">
+                            <i class="fas fa-bullhorn" style="font-size:3rem; color: var(--funaab-gold); opacity:0.5;"></i>
+                            <h3 style="color: var(--funaab-green); margin-top:15px;">Founder's Wall</h3>
+                            <p style="color: var(--gray);">No announcements yet.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                snapshot.docChanges().forEach(change => {
+                    if (change.type === 'added' || change.type === 'modified') {
+                        const msg = change.doc.data();
+                        
+                        const messageDiv = document.createElement('div');
+                        messageDiv.className = 'message founder-message';
+                        messageDiv.innerHTML = `
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:5px;">
+                                <img src="${msg.senderPhoto || 'https://ui-avatars.com/api/?name=Founder&background=FFD700&color=1B5E20'}" style="width:24px; height:24px; border-radius:50%; object-fit:cover;">
+                                <strong>The Founder</strong>
+                                <span class="founder-badge">Official</span>
+                            </div>
+                            ${msg.text}
+                            <div class="message-time">${formatTime(msg.timestamp)}</div>
+                        `;
+                        messagesContainer.appendChild(messageDiv);
+                    }
+                });
+                
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            });
+        }
+        
+        // Override showView to handle founder wall cleanup
+        const originalShowView = showView;
+        showView = function(viewName) {
+            if (viewName !== 'founderWall' && founderWallUnsubscribe) {
+                founderWallUnsubscribe();
+                founderWallUnsubscribe = null;
+            }
+            
+            if (viewName === 'founderWall') {
+                setupFounderWall();
+                loadFounderWallMessages();
+            }
+            
+            // Call original function
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+            
+            document.getElementById(viewName).classList.add('active');
+            
+            const navLinks = document.querySelectorAll('.nav-links a');
+            if (viewName === 'discover') navLinks[0].classList.add('active');
+            if (viewName === 'matches') navLinks[1].classList.add('active');
+            if (viewName === 'messages') navLinks[2].classList.add('active');
+            if (viewName === 'founderWall' && navLinks[3]) navLinks[3].classList.add('active');
+            
+            if (viewName === 'messages') loadConversations();
+            if (viewName === 'matches') loadUserMatches();
+            if (viewName !== 'chat' && messagesUnsubscribe) {
+                messagesUnsubscribe();
+                messagesUnsubscribe = null;
+            }
+        };
+    </script>
+</body>
+</html>
